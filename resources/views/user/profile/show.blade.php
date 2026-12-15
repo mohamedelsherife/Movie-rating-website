@@ -22,7 +22,7 @@
 
                 @if ($user->avatar)
                     <form action="{{ route('profile.avatar.destroy') }}" method="POST"
-                          data-confirm="Your default avatar will be shown instead."
+                          data-confirm="Your {{ $user->google_avatar ? 'Google picture' : 'default avatar' }} will be shown instead."
                           data-confirm-title="Remove your profile picture?">
                         @csrf
                         @method('DELETE')

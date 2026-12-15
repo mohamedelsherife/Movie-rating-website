@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\CommentController as AdminCommentController;
 use App\Http\Controllers\MovieController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\User\AuthController;
@@ -35,6 +36,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
     Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+
+    // Login or sign up with Google.
+    Route::get('/auth/google/redirect', [AuthController::class, 'google'])->name('google.redirect');
+    Route::get('/auth/google/callback', [AuthController::class, 'googleCallback'])->name('google.callback');
 });
 
 // Personal pages: require a logged-in user.
@@ -76,4 +81,9 @@ Route::middleware('auth:admin')->group(function () {
     Route::resource('/admin/series', SeriesController::class)
         ->except(['show'])
         ->names('admin.series');
+
+    // Comment moderation. CommentPolicy: admins may delete any comment, but not edit it.
+    Route::get('/admin/comments', [AdminCommentController::class, 'index'])->name('admin.comments.index');
+    Route::delete('/admin/comments/{comment}', [AdminCommentController::class, 'destroy'])
+        ->can('delete', 'comment')->name('admin.comments.destroy');
 });

@@ -7,6 +7,7 @@ A web application built with **Laravel 13** for rating movies and TV series. Use
 ### User side
 
 - Sign up, login ("Remember me", limited login attempts), and logout with the `web` guard.
+- Sign up and login with Google (OAuth 2.0, Laravel Socialite). The Google picture is used until the user uploads one.
 - Homepage with a featured title, top rated movies and series, and recently added titles.
 - Movies and TV Series pages: search by title, filter by genre and year, sort by newest or highest rated.
 - Details pages with the average rating, a 1 to 10 rating (one per user, can be changed), and comments with the author's picture and score (authors can edit or delete their own).
@@ -16,6 +17,7 @@ A web application built with **Laravel 13** for rating movies and TV series. Use
 
 - Admin authentication using a dedicated `admin` guard, with "Remember me" support.
 - Dashboard showing content statistics.
+- Comment moderation: read and delete the comments of any user.
 - **Movies** management: title, director, release year, description, genres, and poster.
 - **Series** management: title, director, start and end year (empty = still running), number of seasons and episodes, description, genres, and poster.
 - Pick an existing director or type a new name, and it is created automatically.
@@ -79,6 +81,24 @@ composer run dev
 
 Then open `http://localhost:8000` in your browser.
 
+## Login with Google
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create a project and set up the OAuth consent screen (user type: External). While the app is in testing mode, add your own address as a test user.
+2. Create an **OAuth client ID** of type **Web application** with:
+   - Authorized JavaScript origin: `http://localhost:8000`
+   - Authorized redirect URI: `http://localhost:8000/auth/google/callback`
+3. Put the credentials in `.env` (never in the code):
+
+```env
+GOOGLE_CLIENT_ID=your-client-id
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_REDIRECT_URI="${APP_URL}/auth/google/callback"
+```
+
+The site can be opened on `localhost:8000` or `127.0.0.1:8000`: Google login moves to the host in `GOOGLE_REDIRECT_URI` by itself. If it does not work, the reason is in `storage/logs/laravel.log`.
+
+If the email of a Google account already belongs to a password account, the user logs in with the password once, and both are connected from then on.
+
 ## Admin Account
 
 A default admin account is created when the seeders run:
@@ -108,6 +128,7 @@ php artisan db:seed --class=AdminSeeder
 | GET | `/movies`, `/series` | Browse, search, filter, and sort |
 | GET | `/movies/{id}`, `/series/{id}` | Details page |
 | GET / POST | `/login`, `/register` | User login and sign up |
+| GET | `/auth/google/redirect`, `/auth/google/callback` | Login or sign up with Google |
 | POST | `/logout` | User logout |
 | PUT | `/movies/{id}/rating` | Rate, or change the rating (also `/series/...`) |
 | POST | `/movies/{id}/comments` | Write a comment (also `/series/...`) |
@@ -123,6 +144,7 @@ php artisan db:seed --class=AdminSeeder
 | GET | `/admin` | Dashboard |
 | GET, POST, PUT, DELETE | `/admin/movies` | Manage movies |
 | GET, POST, PUT, DELETE | `/admin/series` | Manage series |
+| GET, DELETE | `/admin/comments` | Read and delete comments |
 
 Every `/admin` route except the login page requires a logged-in admin. Rating, commenting, favorites, and the profile require a logged-in user.
 
@@ -152,7 +174,7 @@ app/
 │   ├── SeriesController.php   # Series CRUD
 │   └── User/                  # User side: auth, home, titles, ratings, comments, favorites, profile
 ├── Models/                    # Admin, Comment, Director, Favorite, Genre, Movie, Rating, Series, User
-└── Policies/                  # CommentPolicy: users manage only their own comments
+└── Policies/                  # CommentPolicy: own comments for users, delete only for admins
 database/
 ├── migrations/
 └── seeders/                   # Sample data + admin account

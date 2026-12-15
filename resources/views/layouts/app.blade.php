@@ -28,6 +28,7 @@
             ['label' => 'Dashboard', 'icon' => 'chart-simple', 'route' => 'admin.dashboard',     'active' => 'admin.dashboard'],
             ['label' => 'Movies',    'icon' => 'film',         'route' => 'admin.movies.index',  'active' => 'admin.movies.*'],
             ['label' => 'TV Series', 'icon' => 'tv',           'route' => 'admin.series.index',  'active' => 'admin.series.*'],
+            ['label' => 'Comments',  'icon' => 'comment',      'route' => 'admin.comments.index', 'active' => 'admin.comments.*'],
         ];
 
         $admin = auth('admin')->user();

@@ -47,10 +47,15 @@ class ProfileController extends Controller
 
     public function updatePassword(Request $request)
     {
-        $data = $request->validate([
-            'current_password' => 'required|current_password',
-            'password'         => ['required', 'string', 'confirmed', 'different:current_password', Password::min(8)],
-        ]);
+        $rules = ['password' => ['required', 'string', 'confirmed', Password::min(8)]];
+
+        // Accounts made with Google have no password yet, so there is nothing to confirm.
+        if ($request->user()->password) {
+            $rules['current_password'] = 'required|current_password';
+            $rules['password'][] = 'different:current_password';
+        }
+
+        $data = $request->validate($rules);
 
         // Hashed by the "hashed" cast on the User model.
         $request->user()->update(['password' => $data['password']]);
@@ -84,7 +89,7 @@ class ProfileController extends Controller
         return redirect()->route('profile.show')->with('success', 'Your profile picture was removed.');
     }
 
-    /** Save the new file name (null = default avatar), then delete the old file. */
+    /** Save the new file name (null = back to the Google picture or default avatar), then delete the old file. */
     private function replaceAvatar(User $user, ?string $name): void
     {
         $old = $user->avatar;

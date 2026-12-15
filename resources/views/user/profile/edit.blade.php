@@ -30,12 +30,14 @@
         <form action="{{ route('profile.password') }}" method="POST" class="form-card" id="password-form" data-loading novalidate>
             @csrf
             @method('PUT')
-            <h2 class="section-title">Change password</h2>
+            <h2 class="section-title">{{ $user->password ? 'Change password' : 'Set a password' }}</h2>
 
             <div class="form-fields">
-                <x-form.field label="Current password" for="current_password">
-                    <x-form.password name="current_password" autocomplete="current-password" />
-                </x-form.field>
+                @if ($user->password)
+                    <x-form.field label="Current password" for="current_password">
+                        <x-form.password name="current_password" autocomplete="current-password" />
+                    </x-form.field>
+                @endif
                 <x-form.field label="New password" for="password" hint="At least 8 characters">
                     <x-form.password name="password" autocomplete="new-password" />
                 </x-form.field>
@@ -45,7 +47,7 @@
             </div>
 
             <div class="form-footer">
-                <x-button icon="key">Change password</x-button>
+                <x-button icon="key">{{ $user->password ? 'Change password' : 'Set password' }}</x-button>
             </div>
         </form>
     </div>

@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'google_id'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -30,10 +30,12 @@ class User extends Authenticatable
         ];
     }
 
-    /** Address of the profile picture, or null when the default avatar is used. */
+    /** Address of the profile picture: the uploaded one, else the Google one, else null (default avatar). */
     public function avatarUrl(): ?string
     {
-        return $this->avatar ? asset('storage/avatars/' . $this->avatar) : null;
+        $file = $this->avatar ?: $this->google_avatar;
+
+        return $file ? asset('storage/avatars/' . $file) : null;
     }
 
     public function ratings()

@@ -27,6 +27,8 @@
             <x-button icon="user-plus" class="auth-submit">Register</x-button>
         </form>
 
+        <x-google-button>Sign up with Google</x-google-button>
+
         <p class="auth-switch">Already have an account? <a href="{{ route('login') }}">Log in</a></p>
     </x-auth-card>
 @endsection

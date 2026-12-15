@@ -29,6 +29,8 @@
             <x-button icon="right-to-bracket" class="auth-submit">Log in</x-button>
         </form>
 
+        <x-google-button>Continue with Google</x-google-button>
+
         <p class="auth-switch">New to CineRate? <a href="{{ route('register') }}">Sign up</a></p>
     </x-auth-card>
 @endsection
