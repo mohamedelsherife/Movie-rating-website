@@ -11,6 +11,7 @@ A web application built with **Laravel 13** for rating movies and TV series. Use
 - Homepage with a featured title, top rated movies and series, and recently added titles.
 - Movies and TV Series pages: search by title, filter by genre and year, sort by newest or highest rated.
 - Details pages with the average rating, a 1 to 10 rating (one per user, can be changed), and comments with the author's picture and score (authors can edit or delete their own).
+- Community page: the most active members, ranked live by their ratings and reviews, with public profiles.
 - Private favorites list and a profile page with the user's ratings and reviews, profile picture, profile editing, and password change.
 
 ### Admin panel
@@ -81,6 +82,20 @@ composer run dev
 
 Then open `http://localhost:8000` in your browser.
 
+## Demo Data
+
+Thirty fictional members with drawn avatars, ratings, reviews, and favorites, for development and demonstrations only:
+
+```bash
+php artisan db:seed --class=DemoSeeder   # create the demo data, or reset it
+php artisan demo:clear                   # remove it
+```
+
+- Demo accounts are marked in the database (`users.is_demo`) and carry a "Demo" badge on the site. Only marked accounts are ever deleted, so real users and their activity stay untouched.
+- They use the reserved `example.com` domain. In the local environment the password is `password` (for example `reelrosalind@example.com`), or whatever `DEMO_USER_PASSWORD` is set to.
+- Scores from demo accounts count in the averages until they are removed.
+- The seeder refuses to run outside the `local` and `testing` environments unless `DEMO_DATA_ENABLED=true`.
+
 ## Login with Google
 
 1. In the [Google Cloud console](https://console.cloud.google.com/apis/credentials), create a project and set up the OAuth consent screen (user type: External). While the app is in testing mode, add your own address as a test user.
@@ -134,6 +149,7 @@ php artisan db:seed --class=AdminSeeder
 | POST | `/movies/{id}/comments` | Write a comment (also `/series/...`) |
 | PUT, DELETE | `/comments/{id}` | Edit or delete your own comment |
 | POST, DELETE | `/movies/{id}/favorite` | Add to or remove from favorites (also `/series/...`) |
+| GET | `/community`, `/community/{id}` | Top reviewers and public profiles |
 | GET | `/favorites` | Your favorites |
 | GET, PUT | `/profile` | View or update your profile |
 | GET | `/profile/edit` | Edit profile and change password forms |

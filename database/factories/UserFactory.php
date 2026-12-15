@@ -34,6 +34,14 @@ class UserFactory extends Factory
     }
 
     /**
+     * A fictional account for demonstrations (see DemoSeeder).
+     */
+    public function demo(): static
+    {
+        return $this->state(['is_demo' => true]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

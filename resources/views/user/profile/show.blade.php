@@ -47,45 +47,5 @@
         <x-stat-card icon="heart" :value="$user->favorites_count" :label="Str::plural('Favorite', $user->favorites_count)" :href="route('favorites.index')" />
     </section>
 
-    <div class="profile-lists">
-        <section id="ratings">
-            <h2 class="section-title">My ratings</h2>
-            @forelse ($ratings as $rating)
-                @php $title = $rating->title(); @endphp
-                <a href="{{ $title->url() }}" class="activity">
-                    <x-poster :title="$title" class="activity-poster" />
-                    <span class="activity-main">
-                        <strong>{{ $title->title }}</strong>
-                        <small>{{ $title->typeLabel() }} · {{ $rating->updated_at->format('M j, Y') }}</small>
-                    </span>
-                    <span class="score"><i class="fa-solid fa-star" aria-hidden="true"></i> <strong>{{ $rating->score }}</strong><span class="score-max">/10</span></span>
-                </a>
-            @empty
-                <x-empty-state icon="star" title="No ratings yet." class="is-compact">
-                    <p>Scores you give will be listed here.</p>
-                </x-empty-state>
-            @endforelse
-            <x-pagination :pages="$ratings" />
-        </section>
-
-        <section id="reviews">
-            <h2 class="section-title">My reviews</h2>
-            @forelse ($comments as $comment)
-                @php $title = $comment->title(); @endphp
-                <a href="{{ $title->url() }}#comments" class="activity">
-                    <x-poster :title="$title" class="activity-poster" />
-                    <span class="activity-main">
-                        <strong>{{ $title->title }}</strong>
-                        <small>{{ $title->typeLabel() }} · {{ $comment->created_at->format('M j, Y') }}</small>
-                        <span class="activity-text">{{ $comment->body }}</span>
-                    </span>
-                </a>
-            @empty
-                <x-empty-state icon="comment" title="No reviews yet." class="is-compact">
-                    <p>Comments you write will be listed here.</p>
-                </x-empty-state>
-            @endforelse
-            <x-pagination :pages="$comments" />
-        </section>
-    </div>
+    <x-activity-lists :ratings="$ratings" :comments="$comments" mine />
 @endsection

@@ -28,6 +28,10 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    // Fictional accounts (database/seeders/DemoSeeder.php): allowed while developing, elsewhere only on request.
+    'demo_data' => (bool) env('DEMO_DATA_ENABLED', in_array(env('APP_ENV', 'production'), ['local', 'testing'], true)),
+    'demo_password' => env('DEMO_USER_PASSWORD'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

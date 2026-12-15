@@ -7,6 +7,7 @@ use App\Http\Controllers\MovieController;
 use App\Http\Controllers\SeriesController;
 use App\Http\Controllers\User\AuthController;
 use App\Http\Controllers\User\CommentController;
+use App\Http\Controllers\User\CommunityController;
 use App\Http\Controllers\User\FavoriteController;
 use App\Http\Controllers\User\HomeController;
 use App\Http\Controllers\User\ProfileController;
@@ -29,6 +30,10 @@ Route::where(['type' => 'movies|series', 'title' => '[0-9]+'])->group(function (
         Route::delete('/{type}/{title}/favorite', [FavoriteController::class, 'destroy'])->name('favorites.destroy');
     });
 });
+
+// Top reviewers and their public profiles.
+Route::get('/community', [CommunityController::class, 'index'])->name('community.index');
+Route::get('/community/{id}', [CommunityController::class, 'show'])->whereNumber('id')->name('community.show');
 
 // Login and sign up: only for visitors who are not logged in yet.
 Route::middleware('guest')->group(function () {

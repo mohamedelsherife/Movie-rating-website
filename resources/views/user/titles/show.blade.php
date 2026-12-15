@@ -137,6 +137,7 @@
                     <div class="comment-main">
                         <header class="comment-head">
                             <h3 class="comment-author">{{ $comment->user->name }}</h3>
+                            <x-demo-badge :user="$comment->user" />
                             @isset($scores[$comment->user_id])
                                 <p class="comment-score">
                                     <i class="fa-solid fa-star" aria-hidden="true"></i><span class="visually-hidden">Rated</span> {{ $scores[$comment->user_id] }}/10

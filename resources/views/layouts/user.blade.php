@@ -31,6 +31,7 @@
             ['label' => 'Home',      'icon' => 'house', 'url' => route('home'),                   'active' => request()->routeIs('home')],
             ['label' => 'Movies',    'icon' => 'film',  'url' => route('titles.index', 'movies'), 'active' => $section === 'movies'],
             ['label' => 'TV Series', 'icon' => 'tv',    'url' => route('titles.index', 'series'), 'active' => $section === 'series'],
+            ['label' => 'Community', 'icon' => 'users', 'url' => route('community.index'),        'active' => request()->routeIs('community.*')],
         ];
         if ($member) {
             $browseItems[] = ['label' => 'Favorites', 'icon' => 'heart', 'url' => route('favorites.index'), 'active' => request()->routeIs('favorites.index')];

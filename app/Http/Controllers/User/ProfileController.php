@@ -16,16 +16,7 @@ class ProfileController extends Controller
     {
         $user = $request->user()->loadCount(['ratings', 'comments', 'favorites']);
 
-        // Two lists on one page, so each one has its own page parameter.
-        $ratings = $user->ratings()->with(['movie', 'series'])
-            ->latest('updated_at')->orderByDesc('id')
-            ->paginate(8, pageName: 'ratings')->withQueryString()->fragment('ratings');
-
-        $comments = $user->comments()->with(['movie', 'series'])
-            ->latest()->orderByDesc('id')
-            ->paginate(8, pageName: 'reviews')->withQueryString()->fragment('reviews');
-
-        return view('user.profile.show', compact('user', 'ratings', 'comments'));
+        return view('user.profile.show', ['user' => $user] + $user->activityPages());
     }
 
     public function edit(Request $request)
