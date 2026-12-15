@@ -1,8 +1,18 @@
 # Movie Rating Website
 
-A web application built with **Laravel 13** for managing movies and TV series. It currently includes an admin panel where an administrator can create, edit, and delete movies and series, along with their directors, genres, and poster images.
+A web application built with **Laravel 13** for rating movies and TV series. Users browse the catalogue, rate titles, write comments, and keep a list of favorites. An admin panel manages the movies and series, along with their directors, genres, and poster images.
 
 ## Features
+
+### User side
+
+- Sign up, login ("Remember me", limited login attempts), and logout with the `web` guard.
+- Homepage with a featured title, top rated movies and series, and recently added titles.
+- Movies and TV Series pages: search by title, filter by genre and year, sort by newest or highest rated.
+- Details pages with the average rating, a 1 to 10 rating (one per user, can be changed), and comments with the author's picture and score (authors can edit or delete their own).
+- Private favorites list and a profile page with the user's ratings and reviews, profile picture, profile editing, and password change.
+
+### Admin panel
 
 - Admin authentication using a dedicated `admin` guard, with "Remember me" support.
 - Dashboard showing content statistics.
@@ -94,19 +104,33 @@ php artisan db:seed --class=AdminSeeder
 
 | Method | URI | Description |
 |---|---|---|
-| GET | `/` | Redirects to `/admin` |
+| GET | `/` | Homepage |
+| GET | `/movies`, `/series` | Browse, search, filter, and sort |
+| GET | `/movies/{id}`, `/series/{id}` | Details page |
+| GET / POST | `/login`, `/register` | User login and sign up |
+| POST | `/logout` | User logout |
+| PUT | `/movies/{id}/rating` | Rate, or change the rating (also `/series/...`) |
+| POST | `/movies/{id}/comments` | Write a comment (also `/series/...`) |
+| PUT, DELETE | `/comments/{id}` | Edit or delete your own comment |
+| POST, DELETE | `/movies/{id}/favorite` | Add to or remove from favorites (also `/series/...`) |
+| GET | `/favorites` | Your favorites |
+| GET, PUT | `/profile` | View or update your profile |
+| GET | `/profile/edit` | Edit profile and change password forms |
+| PUT | `/profile/password` | Change your password |
+| PUT, DELETE | `/profile/avatar` | Upload, change, or remove your profile picture |
 | GET / POST | `/admin/login` | Admin login |
 | POST | `/admin/logout` | Logout |
 | GET | `/admin` | Dashboard |
 | GET, POST, PUT, DELETE | `/admin/movies` | Manage movies |
 | GET, POST, PUT, DELETE | `/admin/series` | Manage series |
 
-Every `/admin` route except the login page requires a logged-in admin.
+Every `/admin` route except the login page requires a logged-in admin. Rating, commenting, favorites, and the profile require a logged-in user.
 
 ## Database Schema
 
 | Table | Description |
 |---|---|
+| `users` | User accounts |
 | `admins` | Admin accounts |
 | `directors` | Directors (unique name) |
 | `genres` | Genres (unique name) |
@@ -114,6 +138,9 @@ Every `/admin` route except the login page requires a logged-in admin.
 | `series` | Series (belong to a director) |
 | `movie_genres` | Movie ↔ genre pivot (many-to-many) |
 | `series_genres` | Series ↔ genre pivot (many-to-many) |
+| `ratings` | Scores from 1 to 10 (one per user and title) |
+| `comments` | Comments on movies and series |
+| `favorites` | Saved movies and series (one per user and title) |
 
 ## Project Structure
 
@@ -122,14 +149,18 @@ app/
 ├── Http/Controllers/
 │   ├── AdminController.php    # Login, logout, and dashboard
 │   ├── MovieController.php    # Movie CRUD
-│   └── SeriesController.php   # Series CRUD
-└── Models/                    # Admin, Director, Genre, Movie, Series, User
+│   ├── SeriesController.php   # Series CRUD
+│   └── User/                  # User side: auth, home, titles, ratings, comments, favorites, profile
+├── Models/                    # Admin, Comment, Director, Favorite, Genre, Movie, Rating, Series, User
+└── Policies/                  # CommentPolicy: users manage only their own comments
 database/
 ├── migrations/
 └── seeders/                   # Sample data + admin account
 resources/views/
-├── layouts/app.blade.php      # Main layout (navbar + footer)
+├── layouts/app.blade.php      # Admin layout (navbar + footer)
+├── layouts/user.blade.php     # User side layout (same theme, plus public/css/user.css)
 ├── admin/                     # Admin panel pages
+├── user/                      # User side pages
 └── components/                # Reusable Blade components
 routes/web.php
 ```

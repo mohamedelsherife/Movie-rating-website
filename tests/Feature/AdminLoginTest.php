@@ -61,7 +61,6 @@ class AdminLoginTest extends TestCase
         $this->put(route('admin.movies.update', 1))->assertRedirect(route('admin.login'));
         $this->put(route('admin.series.update', 1))->assertRedirect(route('admin.login'));
         $this->delete(route('admin.series.destroy', 1))->assertRedirect(route('admin.login'));
-        $this->get('/')->assertRedirect('/admin');
     }
 
     public function test_admin_can_log_in_with_default_credentials(): void

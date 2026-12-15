@@ -2,10 +2,16 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\IsTitle;
 use Illuminate\Database\Eloquent\Model;
 
 class Series extends Model
 {
+    use IsTitle;
+
+    /** Column used by the year filter and the "newest" sorting. */
+    public const YEAR_COLUMN = 'start_year';
+
     protected $table = 'series';
 
     protected $fillable = [

@@ -12,10 +12,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Visitors who are not logged in go to the admin login page;
-        // admins who are already logged in skip the login page.
-        $middleware->redirectGuestsTo(fn () => route('admin.login'));
-        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        // The admin panel and the user side each have their own login page and home.
+        // Visitors who are not logged in go to the login page of the area they asked for;
+        // people who are already logged in skip it.
+        $isAdminArea = fn (Request $request) => $request->is('admin', 'admin/*');
+
+        $middleware->redirectGuestsTo(fn (Request $request) => route($isAdminArea($request) ? 'admin.login' : 'login'));
+        $middleware->redirectUsersTo(fn (Request $request) => route($isAdminArea($request) ? 'admin.dashboard' : 'home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

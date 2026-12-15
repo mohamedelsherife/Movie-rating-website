@@ -29,4 +29,25 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /** Address of the profile picture, or null when the default avatar is used. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar ? asset('storage/avatars/' . $this->avatar) : null;
+    }
+
+    public function ratings()
+    {
+        return $this->hasMany(Rating::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class);
+    }
 }
