@@ -2819,3 +2819,121 @@ a.stat-card:hover::after {
         font-size: 28px;
     }
 }
+
+/* =========================================================
+   Shared by the admin panel and the user side
+   ========================================================= */
+
+/* ---------- Profile picture (<x-avatar>) ---------- */
+.avatar {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Covers the initial, which is the default avatar. */
+.avatar img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ---------- Previous / next links (<x-pagination>) ---------- */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.pagination-info {
+    font-size: 14px;
+    color: var(--muted);
+}
+
+/* =========================================================
+   Comment moderation (admin/comments/index.blade.php)
+   ========================================================= */
+.moderation-count {
+    margin: 0 0 18px;
+}
+
+.moderation-list {
+    display: grid;
+    gap: 12px;
+}
+
+.moderation-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 16px;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.moderation-item form {
+    margin: 0;
+}
+
+.moderation-author {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.moderation-author span {
+    margin-left: 6px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.moderation-meta {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.moderation-meta a {
+    font-weight: 500;
+    color: var(--text-soft);
+}
+
+.moderation-meta a:hover {
+    color: var(--accent);
+}
+
+.moderation-body {
+    max-width: 75ch;
+    margin: 10px 0 0;
+    font-size: 15px;
+    color: var(--text-soft);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+    .moderation-item {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 16px;
+    }
+
+    .moderation-item form {
+        grid-column: 2;
+    }
+}
+
+/* Four admin links have to fit on one line just before the menu collapses. */
+@media (min-width: 861px) and (max-width: 980px) {
+    .nav-link {
+        padding-inline: 12px;
+        white-space: nowrap;
+    }
+}
