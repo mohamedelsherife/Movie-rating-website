@@ -203,15 +203,46 @@
     outline-offset: 2px;
 }
 
+/* Static, so the card link covers the text too. */
 .title-card .movie-body {
     position: static;
-    gap: 4px;
-    padding-top: 10px;
 }
 
+/* Grid, poster and spacing come from the admin cards (.movie-grid, .movie-card in style.css).
+   Those also hold two rows of genres and the buttons: same height here. Phones stay compact. */
+@media (min-width: 481px) {
+    .title-card .movie-body {
+        min-height: 198px;
+    }
+
+    .title-card.series-card .movie-body {
+        min-height: 247.2px;
+    }
+}
+
+/* Rating along the bottom edge, where the admin cards have their buttons. */
 .title-card .score {
     margin-top: auto;
-    padding-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.title-card .score strong {
+    font-size: 18px;
+}
+
+.title-card .score-count {
+    margin-left: auto;
+}
+
+.title-card .movie-title {
+    transition: color var(--m-out) var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .title-card:hover .movie-title {
+        color: var(--accent);
+    }
 }
 
 /* Sits above the card link. */
@@ -223,26 +254,6 @@
 
 .card-action .btn {
     width: 100%;
-}
-
-/* Homepage rows: six cards fill 6, 3 or 2 columns without gaps. */
-.title-row {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 18px;
-}
-
-@media (max-width: 1080px) {
-    .title-row {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 560px) {
-    .title-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-    }
 }
 
 /* ---------- Average rating (<x-score>) ---------- */

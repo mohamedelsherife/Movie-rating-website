@@ -48,7 +48,7 @@
                     <x-button :href="route('titles.index', $row['type'])" variant="ghost" icon="star">Rate a title</x-button>
                 </x-empty-state>
             @else
-                <div class="title-row">
+                <div class="movie-grid">
                     @foreach ($row['titles'] as $title)
                         <x-title-card :title="$title" />
                     @endforeach
@@ -60,7 +60,7 @@
     @if ($recent->isNotEmpty())
         <section class="section">
             <h2 class="section-title">Recently added</h2>
-            <div class="title-row">
+            <div class="movie-grid">
                 @foreach ($recent as $title)
                     <x-title-card :title="$title" />
                 @endforeach

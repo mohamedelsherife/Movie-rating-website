@@ -8,8 +8,8 @@ use App\Models\Series;
 
 class HomeController extends Controller
 {
-    /** Cards per section: fills the 6, 3 and 2 column layouts without gaps. */
-    private const PER_SECTION = 6;
+    /** Cards per section: one full row of .movie-grid on a desktop screen. */
+    private const PER_SECTION = 5;
 
     public function __invoke()
     {
