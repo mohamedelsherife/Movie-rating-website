@@ -446,7 +446,22 @@
 
 /* ---------- Browse pages ---------- */
 .toolbar.toolbar-browse {
-    grid-template-columns: minmax(240px, 2fr) repeat(2, minmax(160px, 1fr)) auto;
+    grid-template-columns: minmax(200px, 1.6fr) repeat(4, minmax(140px, 1fr)) auto;
+}
+
+/* Not enough room for one row: search on top, the four filters below */
+@media (min-width: 1001px) and (max-width: 1240px) {
+    .toolbar.toolbar-browse {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .toolbar-browse .toolbar-search {
+        grid-column: 1 / 4;
+    }
+
+    .toolbar-browse .toolbar-submit {
+        grid-area: 1 / 4;
+    }
 }
 
 .sort-switch {

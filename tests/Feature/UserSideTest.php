@@ -250,6 +250,180 @@ class UserSideTest extends TestCase
         $this->assertCount(2, $titles(['search' => ['x'], 'year' => 'abc', 'genre_id' => ['1'], 'sort' => 'nope']));
     }
 
+    /** Titles on the movies page for this query, in order. */
+    private function movieTitles(array $query): array
+    {
+        return $this->get(route('titles.index', ['type' => 'movies'] + $query))
+            ->assertOk()->viewData('titles')->pluck('title')->all();
+    }
+
+    public function test_movies_can_be_filtered_by_director(): void
+    {
+        $director = Director::findOrCreateByName('Greta Gerwig');
+        $this->makeMovie('Barbie', 2023, 'Comedy')->update(['director_id' => $director->id]);
+
+        $this->assertSame(['Barbie'], $this->movieTitles(['director_id' => $director->id]));
+        $this->assertSame([], $this->movieTitles(['director_id' => 9999]));
+        $this->assertCount(2, $this->movieTitles(['director_id' => ['x']]));
+
+        // Only directors with movies are offered: Ben Stiller has a series only.
+        $this->get(route('titles.index', 'movies'))->assertViewHas('directors',
+            fn ($directors) => $directors->pluck('name')->all() === ['Christopher Nolan', 'Greta Gerwig']);
+    }
+
+    public function test_movies_can_be_filtered_and_sorted_by_rating(): void
+    {
+        // Inception stays without ratings. The series shares its id and must not count.
+        $this->rate($this->series, 9);
+        foreach (['Low' => [5], 'Medium' => [6], 'Almost' => [8, 8, 7], 'High' => [8], 'Top' => [10, 9]] as $title => $scores) {
+            $movie = $this->makeMovie($title, 2000, 'Drama');
+            foreach ($scores as $score) {
+                $this->rate($movie, $score);
+            }
+        }
+        // Average 7.95+ is shown as 8.0, so it belongs to "High".
+        $rounded = $this->makeMovie('Rounded', 2001, 'Drama');
+        foreach ([...array_fill(0, 24, 8), 7] as $score) {
+            $this->rate($rounded, $score);
+        }
+
+        $this->assertSame(['Top', 'High', 'Rounded', 'Almost', 'Medium', 'Low'], $this->movieTitles(['rating' => 'highest']));
+        $this->assertSame(['Low', 'Medium', 'Almost', 'Rounded', 'High', 'Top'], $this->movieTitles(['rating' => 'lowest']));
+        $this->assertSame(['Top', 'High', 'Rounded'], $this->movieTitles(['rating' => 'high', 'sort' => 'rating']));
+        $this->assertSame(['Rounded', 'Top', 'High'], $this->movieTitles(['rating' => 'high']));
+        $this->assertSame(['Almost', 'Medium'], $this->movieTitles(['rating' => 'medium']));
+        $this->assertSame(['Low'], $this->movieTitles(['rating' => 'low']));
+        // The rating order wins over another sorting; unusable values are ignored.
+        $this->assertSame('Low', $this->movieTitles(['rating' => 'lowest', 'sort' => 'rating'])[0]);
+        $this->assertCount(7, $this->movieTitles(['rating' => 'nope']));
+        $this->assertCount(7, $this->movieTitles(['rating' => ['high']]));
+    }
+
+    public function test_movie_filters_work_together_and_can_be_cleared(): void
+    {
+        $other = Director::findOrCreateByName('Greta Gerwig');
+        $match = $this->makeMovie('Match', 2020, 'Drama');
+        $this->rate($match, 9);
+        // Each of these differs from the match in exactly one filter.
+        $this->rate($this->makeMovie('Wrong year', 2021, 'Drama'), 9);
+        $this->rate($this->makeMovie('Wrong genre', 2020, 'Comedy'), 9);
+        $this->rate($this->makeMovie('Wrong rating', 2020, 'Drama'), 3);
+        $wrongDirector = $this->makeMovie('Wrong director', 2020, 'Drama');
+        $wrongDirector->update(['director_id' => $other->id]);
+        $this->rate($wrongDirector, 9);
+
+        $query = [
+            'genre_id' => $match->genres->first()->id, 'year' => 2020,
+            'director_id' => $match->director_id, 'rating' => 'high',
+        ];
+        $this->assertSame(['Match'], $this->movieTitles($query));
+
+        $this->get(route('titles.index', ['type' => 'movies', 'sort' => 'rating'] + $query))
+            ->assertSee('<a href="' . route('titles.index', 'movies') . '" class="clear-link">', false)
+            ->assertSee('Clear filters');
+        $this->assertCount(6, $this->movieTitles([]));
+        $this->get(route('titles.index', 'movies'))->assertDontSee('Clear filters');
+    }
+
+    public function test_pagination_keeps_the_movie_filters(): void
+    {
+        for ($i = 1; $i <= 23; $i++) {
+            $this->rate($this->makeMovie("Movie {$i}", 2020, 'Drama'), $i % 3 + 8);
+        }
+        $query = ['director_id' => $this->movie->director_id, 'year' => 2020, 'rating' => 'highest'];
+
+        $first = $this->get(route('titles.index', ['type' => 'movies'] + $query))->assertOk()->viewData('titles');
+        parse_str(parse_url($first->nextPageUrl(), PHP_URL_QUERY), $next);
+        $this->assertEquals($query + ['page' => 2], $next);
+        $this->assertSame(23, $first->total());
+
+        $second = $this->movieTitles($next);
+        $this->assertCount(3, $second);
+        $this->assertCount(23, array_unique([...$first->pluck('title'), ...$second]));
+    }
+
+    /** Titles on the series page for this query, in order. */
+    private function seriesTitles(array $query): array
+    {
+        return $this->get(route('titles.index', ['type' => 'series'] + $query))
+            ->assertOk()->viewData('titles')->pluck('title')->all();
+    }
+
+    private function makeSeries(string $title, int $year, string $genre, string $director, ?int $score = null): Series
+    {
+        $series = Series::create([
+            'title' => $title, 'start_year' => $year, 'seasons' => 1,
+            'director_id' => Director::findOrCreateByName($director)->id,
+        ]);
+        $series->genres()->sync([Genre::findOrCreateByName($genre)->id]);
+        if ($score) {
+            $this->rate($series, $score);
+        }
+
+        return $series;
+    }
+
+    public function test_series_can_be_filtered_by_director(): void
+    {
+        $dark = $this->makeSeries('Dark', 2017, 'Sci-Fi', 'Baran bo Odar');
+
+        $this->assertSame(['Dark'], $this->seriesTitles(['director_id' => $dark->director_id]));
+        $this->assertSame([], $this->seriesTitles(['director_id' => $this->movie->director_id]));
+        // Only directors with series are offered: Christopher Nolan has a movie only.
+        $this->get(route('titles.index', 'series'))->assertViewHas('directors',
+            fn ($directors) => $directors->pluck('name')->all() === ['Baran bo Odar', 'Ben Stiller']);
+    }
+
+    public function test_series_can_be_filtered_and_sorted_by_rating(): void
+    {
+        // Severance stays without ratings. The movie shares its id and must not count.
+        $this->rate($this->movie, 9);
+        foreach (['Low' => 5, 'Medium' => 7, 'High' => 8, 'Top' => 10] as $title => $score) {
+            $this->makeSeries($title, 2000, 'Drama', 'Someone', $score);
+        }
+
+        $this->assertSame(['Top', 'High', 'Medium', 'Low'], $this->seriesTitles(['rating' => 'highest']));
+        $this->assertSame(['Low', 'Medium', 'High', 'Top'], $this->seriesTitles(['rating' => 'lowest']));
+        $this->assertSame(['Top', 'High'], $this->seriesTitles(['rating' => 'high']));
+        $this->assertSame(['Medium'], $this->seriesTitles(['rating' => 'medium']));
+        $this->assertSame(['Low'], $this->seriesTitles(['rating' => 'low']));
+        $this->assertCount(5, $this->seriesTitles([]));
+    }
+
+    public function test_series_filters_work_together_and_can_be_cleared(): void
+    {
+        $match = $this->makeSeries('Match', 2020, 'Drama', 'Someone', 9);
+        // Each of these differs from the match in exactly one filter.
+        $this->makeSeries('Wrong year', 2021, 'Drama', 'Someone', 9);
+        $this->makeSeries('Wrong genre', 2020, 'Comedy', 'Someone', 9);
+        $this->makeSeries('Wrong director', 2020, 'Drama', 'Another', 9);
+        $this->makeSeries('Wrong rating', 2020, 'Drama', 'Someone', 3);
+
+        $query = [
+            'genre_id' => $match->genres->first()->id, 'year' => 2020,
+            'director_id' => $match->director_id, 'rating' => 'high',
+        ];
+        $this->assertSame(['Match'], $this->seriesTitles($query));
+        $this->get(route('titles.index', ['type' => 'series'] + $query))
+            ->assertSee('<a href="' . route('titles.index', 'series') . '" class="clear-link">', false);
+    }
+
+    public function test_pagination_keeps_the_series_filters(): void
+    {
+        for ($i = 1; $i <= 23; $i++) {
+            $series = $this->makeSeries("Series {$i}", 2020, 'Drama', 'Someone', $i % 3 + 8);
+        }
+        $query = [
+            'genre_id' => $series->genres->first()->id, 'year' => 2020,
+            'director_id' => $series->director_id, 'rating' => 'lowest',
+        ];
+
+        $first = $this->get(route('titles.index', ['type' => 'series'] + $query))->assertOk()->viewData('titles');
+        parse_str(parse_url($first->nextPageUrl(), PHP_URL_QUERY), $next);
+        $this->assertEquals($query + ['page' => 2], $next);
+        $this->assertCount(23, array_unique([...$first->pluck('title'), ...$this->seriesTitles($next)]));
+    }
+
     public function test_series_page_lists_only_series(): void
     {
         $this->get(route('titles.index', 'series'))->assertOk()

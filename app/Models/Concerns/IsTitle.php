@@ -45,6 +45,28 @@ trait IsTitle
             ->orderBy('title');
     }
 
+    /** Use after forCards(). Combine with has('ratings') to leave out titles without ratings. */
+    public function scopeLowestRated($query)
+    {
+        return $query->orderBy('ratings_avg_score')
+            ->orderByDesc('ratings_count')
+            ->orderBy('title');
+    }
+
+    /**
+     * Titles whose average is at least $min and lower than $below. Titles without ratings never match.
+     * The average is rounded like averageRating(), so the filter agrees with the score on the card.
+     */
+    public function scopeAverageBetween($query, int $min, int $below)
+    {
+        $foreignKey = $this->ratings()->getForeignKeyName();
+
+        return $query->whereIn($this->getQualifiedKeyName(), Rating::select($foreignKey)
+            ->whereNotNull($foreignKey)
+            ->groupBy($foreignKey)
+            ->havingRaw('ROUND(AVG(score), 1) >= ? AND ROUND(AVG(score), 1) < ?', [$min, $below]));
+    }
+
     /** Average score with one decimal ("8.4"), or null when nobody has rated it yet. */
     public function averageRating(): ?string
     {
