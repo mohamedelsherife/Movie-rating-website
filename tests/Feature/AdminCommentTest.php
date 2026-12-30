@@ -72,6 +72,68 @@ class AdminCommentTest extends TestCase
         $this->get(route('admin.comments.index', ['page' => 2]))->assertRedirect(route('admin.comments.index', ['page' => 1]));
     }
 
+    public function test_search_finds_comments_by_text_user_and_title(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+
+        foreach (['the movie', 'sara', $this->user->email, 'incep'] as $search) {
+            $this->get(route('admin.comments.index', ['q' => $search]))->assertOk()
+                ->assertSee('About <b>the movie</b>')->assertDontSee('About the series');
+        }
+
+        $this->get(route('admin.comments.index', ['q' => 'severance']))
+            ->assertSee('About the series')->assertDontSee('About <b>the movie</b>');
+        $this->get(route('admin.comments.index', ['q' => ['x']]))->assertOk();
+    }
+
+    public function test_search_and_type_filter_work_together(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+
+        // Both comments contain "about", but only one is on a series.
+        $this->get(route('admin.comments.index', ['type' => 'series', 'q' => 'about']))
+            ->assertSee('About the series')->assertDontSee('About <b>the movie</b>')
+            ->assertSeeText('1 comment for "about"')
+            ->assertSee('name="q" value="about"', false)
+            ->assertSee('name="type" value="series"', false)
+            ->assertSee('href="' . route('admin.comments.index', ['type' => 'series']) . '" class="clear-link"', false)
+            ->assertSee(route('admin.comments.index', ['type' => 'series', 'q' => $this->onSeries->user->email]));
+
+        // "All types" is sent as an empty type or as "all".
+        foreach (['', 'all'] as $type) {
+            $this->get(route('admin.comments.index', ['type' => $type, 'q' => 'about']))
+                ->assertSeeText('2 comments for "about"')->assertSee('name="type" value=""', false);
+        }
+    }
+
+    public function test_search_without_results_shows_the_escaped_search_word(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+
+        $this->get(route('admin.comments.index', ['q' => '<b>xyz</b>']))
+            ->assertSee('No comments match "<b>xyz</b>"')->assertDontSee('<b>xyz</b>', false);
+    }
+
+    public function test_pagination_and_deleting_keep_the_type_and_search(): void
+    {
+        $this->actingAs($this->admin, 'admin');
+
+        // 21 matching comments: 20 on page 1 and one on page 2.
+        foreach (range(1, 21) as $number) {
+            $this->onSeries->series->comments()->create(['user_id' => $this->user->id, 'body' => "Best {$number}"]);
+        }
+
+        $firstPage = route('admin.comments.index', ['type' => 'series', 'q' => 'best', 'page' => 1]);
+        $secondPage = route('admin.comments.index', ['type' => 'series', 'q' => 'best', 'page' => 2]);
+
+        $this->get($firstPage)->assertSee($secondPage);
+
+        $onlyCommentOnSecondPage = Comment::where('body', 'Best 1')->first();
+        $this->from($secondPage)->delete(route('admin.comments.destroy', $onlyCommentOnSecondPage))->assertRedirect($secondPage);
+        $this->get($secondPage)->assertRedirect($firstPage);
+        $this->get($firstPage)->assertSee('Comment deleted successfully')->assertSeeText('20 comments for "best"');
+    }
+
     public function test_admin_cannot_edit_comments(): void
     {
         // Same id as the author, and still not allowed.

@@ -2343,6 +2343,17 @@ a.stat-card:hover::after {
     grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(140px, 1fr)) auto;
 }
 
+/* Toolbar with only one filter (comments: type): stacked, and one row on wide screens */
+.toolbar.toolbar-single {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1001px) {
+    .toolbar.toolbar-single {
+        grid-template-columns: minmax(0, 1fr) 200px auto;
+    }
+}
+
 /* Series card (<x-series-card>) */
 .type-chip {
     position: absolute;
@@ -2856,8 +2867,9 @@ a.stat-card:hover::after {
 /* =========================================================
    Comment moderation (admin/comments/index.blade.php)
    ========================================================= */
+/* A long search word wraps instead of leaving the screen. */
 .moderation-count {
-    margin: 0 0 18px;
+    overflow-wrap: anywhere;
 }
 
 .moderation-list {
@@ -2886,6 +2898,10 @@ a.stat-card:hover::after {
     font-weight: 600;
     line-height: 1.4;
     overflow-wrap: anywhere;
+}
+
+.moderation-author a:hover {
+    color: var(--accent);
 }
 
 .moderation-author span {
