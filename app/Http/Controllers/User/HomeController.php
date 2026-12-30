@@ -28,20 +28,18 @@ class HomeController extends Controller
             ?? $recent->first(fn ($title) => $title->poster)
             ?? $recent->first();
 
-        $featured?->loadMissing('director');
-
         return view('user.home', compact('topMovies', 'topSeries', 'recent', 'featured'));
     }
 
     private function topRated(string $model)
     {
-        return $model::forCards()->has('ratings')->highestRated()
+        return $model::forCards()->with('director')->has('ratings')->highestRated()
             ->take(self::PER_SECTION)->get();
     }
 
     private function latest(string $model)
     {
-        return $model::forCards()->latest()->orderByDesc('id')
+        return $model::forCards()->with('director')->latest()->orderByDesc('id')
             ->take(self::PER_SECTION)->get();
     }
 }

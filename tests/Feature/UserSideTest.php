@@ -68,8 +68,16 @@ class UserSideTest extends TestCase
             $this->assertTrue($response->viewData('titles')->first()->relationLoaded('director'));
         }
 
-        // The other pages with this card do not show it.
-        $this->get(route('home'))->assertOk()->assertDontSee('class="movie-director"', false);
+        // The home page shows it too, in every section.
+        $this->rate($this->movie, 9);
+        $this->rate($this->series, 8);
+        $home = $this->get(route('home'))->assertOk();
+        foreach (['Christopher Nolan', 'Ben Stiller'] as $director) {
+            $this->assertSame(2, substr_count($home->getContent(), 'aria-hidden="true"></i> ' . $director . '</p>'));
+        }
+        foreach (['topMovies', 'topSeries', 'recent'] as $section) {
+            $this->assertTrue($home->viewData($section)->every->relationLoaded('director'));
+        }
     }
 
     // ---------- Authentication ----------

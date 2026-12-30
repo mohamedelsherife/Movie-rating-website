@@ -50,7 +50,7 @@
             @else
                 <div class="movie-grid">
                     @foreach ($row['titles'] as $title)
-                        <x-title-card :title="$title" />
+                        <x-title-card :title="$title" show-director />
                     @endforeach
                 </div>
             @endif
@@ -62,7 +62,7 @@
             <h2 class="section-title">Recently added</h2>
             <div class="movie-grid">
                 @foreach ($recent as $title)
-                    <x-title-card :title="$title" />
+                    <x-title-card :title="$title" show-director />
                 @endforeach
             </div>
         </section>
