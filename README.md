@@ -26,6 +26,30 @@ A web application built with **Laravel 13** for rating movies and TV series. Use
 - Poster uploads (jpg, jpeg, png, webp up to 10 MB). Old posters are deleted automatically when a record is updated or removed.
 - Seeders with sample directors, genres, movies, and series.
 
+## Screenshots
+
+### Home
+
+![Home page](screenshots/home.jpg)
+
+### Browse
+
+| Movies | TV Series |
+|---|---|
+| ![Movies page](screenshots/movies.jpg) | ![TV Series page](screenshots/tv-series.jpg) |
+
+### Details
+
+| Movie | TV Series |
+|---|---|
+| ![Movie details page](screenshots/movie-details.jpg) | ![TV series details page](screenshots/series-details.jpg) |
+
+### Community and Login
+
+| Community | Login |
+|---|---|
+| ![Community page](screenshots/community.jpg) | ![Login page](screenshots/login.jpg) |
+
 ## Tech Stack
 
 | Layer | Technology |
