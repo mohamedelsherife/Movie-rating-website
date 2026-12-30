@@ -58,6 +58,20 @@ class UserSideTest extends TestCase
         $title->ratings()->create(['user_id' => ($user ?? User::factory()->create())->id, 'score' => $score]);
     }
 
+    public function test_movies_and_series_pages_show_the_director_on_the_cards(): void
+    {
+        foreach (['movies' => 'Christopher Nolan', 'series' => 'Ben Stiller'] as $type => $director) {
+            $directorLine = '<p class="movie-director"><i class="fa-solid fa-video" aria-hidden="true"></i> ' . $director . '</p>';
+
+            $response = $this->get(route('titles.index', $type))->assertOk()
+                ->assertSeeInOrder(['class="movie-title"', $directorLine, 'class="genre-list"', 'class="score'], false);
+            $this->assertTrue($response->viewData('titles')->first()->relationLoaded('director'));
+        }
+
+        // The other pages with this card do not show it.
+        $this->get(route('home'))->assertOk()->assertDontSee('class="movie-director"', false);
+    }
+
     // ---------- Authentication ----------
 
     public function test_visitor_can_register_and_lands_on_the_homepage(): void

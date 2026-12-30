@@ -98,7 +98,7 @@
         @else
             <div class="movie-grid">
                 @foreach ($titles as $title)
-                    <x-title-card :title="$title" />
+                    <x-title-card :title="$title" show-director />
                 @endforeach
             </div>
             <x-pagination :pages="$titles" />

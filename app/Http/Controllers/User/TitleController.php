@@ -45,6 +45,7 @@ class TitleController extends Controller
         }
 
         $titles = $model::forCards()
+            ->with('director') // shown on the cards
             ->when($search !== '', fn ($query) => $query->where('title', 'LIKE', "%{$search}%"))
             ->when($genreId, fn ($query) => $query->whereHas('genres', fn ($q) => $q->whereKey($genreId)))
             ->when($year, fn ($query) => $query->where($model::YEAR_COLUMN, $year))

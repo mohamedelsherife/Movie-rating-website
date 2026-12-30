@@ -2,8 +2,9 @@
     Movie or series card for the user side (the whole card is a link). Same parts as the admin cards
     (<x-movie-card>, <x-series-card>), with the rating in place of the buttons.
     Needs a title loaded with forCards(). The slot holds optional actions.
+    show-director adds the director's name: load the director relationship too.
 --}}
-@props(['title'])
+@props(['title', 'showDirector' => false])
 
 @php $isSeries = $title->getTable() === 'series'; @endphp
 
@@ -17,6 +18,10 @@
 
     <div class="movie-body">
         <h3 class="movie-title" title="{{ $title->title }}"><a href="{{ $title->url() }}" class="card-link">{{ $title->title }}</a></h3>
+
+        @if ($showDirector)
+            <p class="movie-director"><i class="fa-solid fa-video" aria-hidden="true"></i> {{ $title->director->name }}</p>
+        @endif
 
         @if ($isSeries)
             <p class="series-meta">
